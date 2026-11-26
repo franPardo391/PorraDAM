@@ -12,12 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -25,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,7 +72,12 @@ fun PantallaClasificacion(
 
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = { Cabecera() },
+            topBar = {
+                Column {
+                    Cabecera()
+                    Buscador(texto = vm.busqueda, onCambio = vm::cambiarBusqueda)
+                }
+            },
             bottomBar = { BarraInferior(seleccionada = Pantalla.CLASIFICACION, onSeleccionar = onNavegar) }
         ) { innerPadding ->
             LazyColumn(
@@ -80,11 +87,21 @@ fun PantallaClasificacion(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // itemsIndexed es como items pero además da la posición (0, 1, 2…),
-                // que usamos para pintar el puesto en la clasificación.
-                itemsIndexed(vm.clasificacion, key = { _, p -> p.id }) { indice, participante ->
+                if (vm.clasificacion.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.sin_participantes),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White,
+                            modifier = Modifier.padding(top = 24.dp)
+                        )
+                    }
+                }
+                // Recorremos la lista ya filtrada. El puesto lo da el ViewModel
+                // (no el índice de esta lista, que cambia al filtrar).
+                items(vm.clasificacion, key = { it.id }) { participante ->
                     FilaParticipante(
-                        posicion = indice + 1,
+                        posicion = vm.posicion(participante),
                         participante = participante,
                         onEditar = { vm.empezarEdicion(participante) },
                         onBorrar = { vm.borrar(participante) }
@@ -181,6 +198,32 @@ private fun Cabecera() {
             color = Color.White.copy(alpha = 0.8f)
         )
     }
+}
+
+// El buscador. Mismo estilo que los campos de Bienvenida.
+// No guarda el texto: lo recibe del ViewModel y avisa de cada letra con onCambio.
+@Composable
+private fun Buscador(texto: String, onCambio: (String) -> Unit) {
+    OutlinedTextField(
+        value = texto,
+        onValueChange = onCambio,
+        placeholder = { Text(stringResource(R.string.buscar_alias), color = TextoSuave) },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextoSuave) },
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            focusedContainerColor = Noche.copy(alpha = 0.8f),
+            unfocusedContainerColor = Noche.copy(alpha = 0.8f),
+            focusedBorderColor = Amarillo,
+            unfocusedBorderColor = TextoSuave.copy(alpha = 0.5f),
+            cursorColor = Amarillo
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 14.dp, end = 14.dp, bottom = 8.dp)
+    )
 }
 
 // Una fila de la clasificación: puesto · alias y grupo · puntos

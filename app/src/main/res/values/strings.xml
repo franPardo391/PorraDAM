@@ -30,6 +30,16 @@
     <string name="partido_editar">Poner resultado</string>
     <string name="partido_borrar">Borrar partido</string>
 
+    <!-- Filtros -->
+    <string name="filtro_jornada">J%1$d</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="filtro_pendientes">Pendientes</string>
+    <string name="filtro_jugados">Jugados</string>
+    <string name="sin_partidos">No hay partidos con este filtro</string>
+    <string name="jornada_cerrada">Jornada cerrada</string>
+    <string name="buscar_alias">Buscar por alias</string>
+    <string name="sin_participantes">Nadie se llama así</string>
+
     <!-- Diálogos de edición -->
     <string name="dialogo_resultado_titulo">Resultado real</string>
     <string name="dialogo_participante_titulo">Editar participante</string>

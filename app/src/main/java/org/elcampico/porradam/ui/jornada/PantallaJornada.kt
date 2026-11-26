@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.elcampico.porradam.R
 import org.elcampico.porradam.ui.components.BarraInferior
+import org.elcampico.porradam.ui.components.ChipFiltro
 import org.elcampico.porradam.ui.components.FondoEstadio
 import org.elcampico.porradam.ui.components.Pantalla
 import org.elcampico.porradam.ui.components.PartidoCard
@@ -60,7 +61,18 @@ fun PantallaJornada(
 
         Scaffold(
             containerColor = Color.Transparent,            // deja ver la imagen
-            topBar = { Cabecera(vm.jornadaActual, vm.cierre, vm.puntos) },
+            topBar = {
+                Column {
+                    Cabecera(vm.jornadaElegida, vm.cierre, vm.puntos)
+                    Filtros(
+                        jornadas = vm.jornadas,
+                        jornadaElegida = vm.jornadaElegida,
+                        estado = vm.filtroEstado,
+                        onJornada = vm::elegirJornada,
+                        onEstado = vm::elegirEstado
+                    )
+                }
+            },
             bottomBar = {
                 Column {
                     Button(
@@ -95,9 +107,21 @@ fun PantallaJornada(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                // Si el filtro deja la lista vacía, lo decimos en vez de enseñar la pantalla en blanco
+                if (vm.partidosFiltrados.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(R.string.sin_partidos),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White,
+                            modifier = Modifier.padding(top = 24.dp)
+                        )
+                    }
+                }
                 // items() recorre la lista. key = id: si se borra un partido, Compose sabe
                 // exactamente cuál ha desaparecido y no mezcla los marcadores de las tarjetas.
-                items(vm.partidos, key = { it.id }) { partido ->
+                // Recorremos la lista FILTRADA, no la completa.
+                items(vm.partidosFiltrados, key = { it.id }) { partido ->
                     PartidoCard(
                         partido = partido,
                         pronostico = vm.pronosticos.getValue(partido.id),
@@ -121,9 +145,37 @@ fun PantallaJornada(
     }
 }
 
+// Dos filas de chips: una por jornada y otra por estado.
+// No guarda nada: recibe lo elegido y avisa con onJornada / onEstado al ViewModel.
+@Composable
+private fun Filtros(
+    jornadas: List<Int>,
+    jornadaElegida: Int,
+    estado: FiltroEstado,
+    onJornada: (Int) -> Unit,
+    onEstado: (FiltroEstado) -> Unit
+) {
+    Column(Modifier.padding(horizontal = 14.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            jornadas.forEach { j ->
+                ChipFiltro(
+                    texto = stringResource(R.string.filtro_jornada, j),
+                    seleccionado = j == jornadaElegida,
+                    onClick = { onJornada(j) }
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipFiltro(stringResource(R.string.filtro_todos), estado == FiltroEstado.TODOS, { onEstado(FiltroEstado.TODOS) })
+            ChipFiltro(stringResource(R.string.filtro_pendientes), estado == FiltroEstado.PENDIENTES, { onEstado(FiltroEstado.PENDIENTES) })
+            ChipFiltro(stringResource(R.string.filtro_jugados), estado == FiltroEstado.JUGADOS, { onEstado(FiltroEstado.JUGADOS) })
+        }
+    }
+}
+
 // Cabecera sobre la foto: nombre de la app, puntos, jornada y fecha de cierre
 @Composable
-private fun Cabecera(numero: Int, cierre: String, puntos: Int) {
+private fun Cabecera(numero: Int, cierre: String?, puntos: Int) {
     Column(
         modifier = Modifier
             .statusBarsPadding()
@@ -166,7 +218,9 @@ private fun Cabecera(numero: Int, cierre: String, puntos: Int) {
         ) {
             Icon(Icons.Default.DateRange, contentDescription = null, tint = Amarillo, modifier = Modifier.size(16.dp))
             Text(
-                text = stringResource(R.string.jornada_cierre, cierre),
+                // cierre es null si la jornada ya se jugó entera
+                text = if (cierre != null) stringResource(R.string.jornada_cierre, cierre)
+                       else stringResource(R.string.jornada_cerrada),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White,
                 modifier = Modifier.padding(start = 6.dp)

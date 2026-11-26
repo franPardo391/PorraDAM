@@ -19,9 +19,28 @@ class ClasificacionViewModel(application: Application) : AndroidViewModel(applic
         participantes = LectorJson.leerParticipantes(application)
     }
 
-    // Lo que enseña la pantalla: siempre ordenado de más a menos puntos
-    val clasificacion: List<Participante>
+    // ---------- Filtro: búsqueda por alias ----------
+    // Lo que el usuario escribe en el buscador. Es estado: al cambiar, la lista se repinta.
+    var busqueda by mutableStateOf("")
+        private set
+
+    fun cambiarBusqueda(texto: String) {
+        busqueda = texto
+    }
+
+    // Todos, de más a menos puntos (sin filtrar): sirve para saber el puesto REAL
+    private val ordenados: List<Participante>
         get() = participantes.sortedByDescending { it.puntos }
+
+    // Lo que enseña la pantalla: los ordenados cuyo alias contiene lo buscado.
+    // ignoreCase = true → "PA" encuentra a "Paco". Si la búsqueda está vacía, contains("")
+    // es siempre true, así que salen todos.
+    val clasificacion: List<Participante>
+        get() = ordenados.filter { it.alias.contains(busqueda.trim(), ignoreCase = true) }
+
+    // El puesto se calcula sobre la lista COMPLETA: si buscas "Javi", debe salir
+    // en su puesto de verdad (p. ej. el 9º) y no el 1º por ser el único que aparece.
+    fun posicion(participante: Participante): Int = ordenados.indexOf(participante) + 1
 
     // ---------- Editar y borrar (igual que en JornadaViewModel) ----------
 
