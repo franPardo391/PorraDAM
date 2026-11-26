@@ -61,7 +61,7 @@ fun PantallaJornada(
 
         Scaffold(
             containerColor = Color.Transparent,            // deja ver la imagen
-            topBar = { Cabecera(vm.numero, vm.cierre, vm.puntos) },
+            topBar = { Cabecera(vm.jornadaActual, vm.cierre, vm.puntos) },
             bottomBar = {
                 Column {
                     Button(
