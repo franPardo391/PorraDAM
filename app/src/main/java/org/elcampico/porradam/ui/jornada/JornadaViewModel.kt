@@ -10,10 +10,10 @@ import org.elcampico.porradam.data.model.Marcador
 // Como ContadorViewModel: el estado vive fuera de Compose y sobrevive al girar el móvil.
 class JornadaViewModel : ViewModel() {
 
-    val numero = JornadaDePrueba.numero
-    val cierre = JornadaDePrueba.cierre
-    val puntos = 0                  // los puntos llegan con Resultados (Tema 3)
     val partidos = JornadaDePrueba.partidos
+    val numero = partidos.first().jornada
+    val cierre = partidos.first().fecha
+    val puntos = 0                  // los puntos llegan con Resultados (Tema 3)
 
     // Lo que se ve en los selectores (id del partido → marcador)
     var pronosticos by mutableStateOf(partidos.associate { it.id to Marcador() })
