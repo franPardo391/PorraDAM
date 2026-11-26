@@ -1,0 +1,12 @@
+[
+  { "id": "u1",  "alias": "Paco",    "grupo": "2º DAM", "puntos": 24 },
+  { "id": "u2",  "alias": "Lucía",   "grupo": "2º DAM", "puntos": 30 },
+  { "id": "u3",  "alias": "Javi",    "grupo": "2º DAM", "puntos": 12 },
+  { "id": "u4",  "alias": "Marta",   "grupo": "2º DAM", "puntos": 26 },
+  { "id": "u5",  "alias": "Sergio",  "grupo": "2º DAM", "puntos": 8 },
+  { "id": "u6",  "alias": "Andrea",  "grupo": "2º DAM", "puntos": 20 },
+  { "id": "u7",  "alias": "Hugo",    "grupo": "2º DAM", "puntos": 16 },
+  { "id": "u8",  "alias": "Carla",   "grupo": "2º DAM", "puntos": 22 },
+  { "id": "u9",  "alias": "Dani",    "grupo": "2º DAM", "puntos": 14 },
+  { "id": "u10", "alias": "Nerea",   "grupo": "2º DAM", "puntos": 28 }
+]

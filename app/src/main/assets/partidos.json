@@ -1,0 +1,22 @@
+{
+  "equipos": [
+    { "iniciales": "RM",  "nombre": "Real Madrid",  "color": "FFFFFFFF" },
+    { "iniciales": "FCB", "nombre": "FC Barcelona", "color": "FFA50044" }
+  ],
+  "partidos": [
+    { "id": "j1-p1", "jornada": 1, "fecha": "Sáb 7 nov · 16:00",  "local": "RM",  "visitante": "FCB", "resultado": { "local": 2, "visitante": 1 } },
+    { "id": "j1-p2", "jornada": 1, "fecha": "Sáb 7 nov · 18:30",  "local": "FCB", "visitante": "RM",  "resultado": { "local": 3, "visitante": 0 } },
+    { "id": "j1-p3", "jornada": 1, "fecha": "Sáb 7 nov · 21:00",  "local": "RM",  "visitante": "FCB", "resultado": { "local": 1, "visitante": 1 } },
+    { "id": "j1-p4", "jornada": 1, "fecha": "Dom 8 nov · 16:00",  "local": "FCB", "visitante": "RM",  "resultado": { "local": 2, "visitante": 2 } },
+
+    { "id": "j2-p1", "jornada": 2, "fecha": "Sáb 14 nov · 16:00", "local": "FCB", "visitante": "RM",  "resultado": { "local": 0, "visitante": 1 } },
+    { "id": "j2-p2", "jornada": 2, "fecha": "Sáb 14 nov · 18:30", "local": "RM",  "visitante": "FCB", "resultado": { "local": 4, "visitante": 2 } },
+    { "id": "j2-p3", "jornada": 2, "fecha": "Sáb 14 nov · 21:00", "local": "FCB", "visitante": "RM",  "resultado": null },
+    { "id": "j2-p4", "jornada": 2, "fecha": "Dom 15 nov · 16:00", "local": "RM",  "visitante": "FCB", "resultado": null },
+
+    { "id": "j3-p1", "jornada": 3, "fecha": "Sáb 21 nov · 16:00", "local": "RM",  "visitante": "FCB", "resultado": null },
+    { "id": "j3-p2", "jornada": 3, "fecha": "Sáb 21 nov · 18:30", "local": "FCB", "visitante": "RM",  "resultado": null },
+    { "id": "j3-p3", "jornada": 3, "fecha": "Sáb 21 nov · 21:00", "local": "RM",  "visitante": "FCB", "resultado": null },
+    { "id": "j3-p4", "jornada": 3, "fecha": "Dom 22 nov · 16:00", "local": "FCB", "visitante": "RM",  "resultado": null }
+  ]
+}
