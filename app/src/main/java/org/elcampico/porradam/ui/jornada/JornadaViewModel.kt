@@ -65,4 +65,39 @@ class JornadaViewModel(application: Application) : AndroidViewModel(application)
     fun guardar() {
         guardados = pronosticos
     }
+
+    // ---------- Editar y borrar ----------
+    // Los cambios se hacen en memoria: duran mientras la app está abierta y sobreviven al giro,
+    // pero NO se escriben en el JSON (los ficheros de assets son de solo lectura).
+    //
+    // Nunca modificamos la lista: creamos una NUEVA y la asignamos. Al asignar,
+    // mutableStateOf detecta el cambio y Compose repinta la LazyColumn.
+
+    // El partido cuyo resultado se está editando (null = no hay diálogo abierto).
+    // Vive aquí y no en la pantalla para que el diálogo siga abierto al girar el móvil.
+    var editando by mutableStateOf<Partido?>(null)
+        private set
+
+    fun empezarEdicion(partido: Partido) {
+        editando = partido
+    }
+
+    fun cancelarEdicion() {
+        editando = null
+    }
+
+    // map: recorre la lista y devuelve otra igual, pero con ESE partido cambiado.
+    // copy() crea un Partido nuevo con todo igual salvo el resultado. null = "sin jugar".
+    fun ponerResultado(idPartido: String, resultado: Marcador?) {
+        partidos = partidos.map { if (it.id == idPartido) it.copy(resultado = resultado) else it }
+        editando = null
+    }
+
+    // filter: se queda con todos los partidos MENOS el borrado.
+    // También quitamos su pronóstico para no dejar datos huérfanos.
+    fun borrar(partido: Partido) {
+        partidos = partidos.filter { it.id != partido.id }
+        pronosticos = pronosticos - partido.id
+        guardados = guardados?.minus(partido.id)
+    }
 }

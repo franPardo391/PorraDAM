@@ -101,10 +101,22 @@ fun PantallaJornada(
                     PartidoCard(
                         partido = partido,
                         pronostico = vm.pronosticos.getValue(partido.id),
-                        onCambiar = { nuevo -> vm.cambiar(partido.id, nuevo) }
+                        onCambiar = { nuevo -> vm.cambiar(partido.id, nuevo) },
+                        onEditar = { vm.empezarEdicion(partido) },
+                        onBorrar = { vm.borrar(partido) }
                     )
                 }
             }
+        }
+
+        // El diálogo se enseña solo si hay un partido en edición. Es un if normal:
+        // cuando el ViewModel pone editando = null, el if deja de cumplirse y el diálogo desaparece.
+        vm.editando?.let { partido ->
+            DialogoResultado(
+                partido = partido,
+                onGuardar = { resultado -> vm.ponerResultado(partido.id, resultado) },
+                onCancelar = vm::cancelarEdicion
+            )
         }
     }
 }

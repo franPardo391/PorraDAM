@@ -22,4 +22,29 @@ class ClasificacionViewModel(application: Application) : AndroidViewModel(applic
     // Lo que enseña la pantalla: siempre ordenado de más a menos puntos
     val clasificacion: List<Participante>
         get() = participantes.sortedByDescending { it.puntos }
+
+    // ---------- Editar y borrar (igual que en JornadaViewModel) ----------
+
+    // El participante que se está editando (null = no hay diálogo abierto)
+    var editando by mutableStateOf<Participante?>(null)
+        private set
+
+    fun empezarEdicion(participante: Participante) {
+        editando = participante
+    }
+
+    fun cancelarEdicion() {
+        editando = null
+    }
+
+    fun guardarCambios(id: String, alias: String, puntos: Int) {
+        participantes = participantes.map {
+            if (it.id == id) it.copy(alias = alias, puntos = puntos) else it
+        }
+        editando = null
+    }
+
+    fun borrar(participante: Participante) {
+        participantes = participantes.filter { it.id != participante.id }
+    }
 }

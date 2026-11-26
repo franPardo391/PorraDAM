@@ -5,9 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +40,8 @@ fun PartidoCard(
     partido: Partido,
     pronostico: Marcador,
     onCambiar: (Marcador) -> Unit,
+    onEditar: () -> Unit,
+    onBorrar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -41,9 +49,10 @@ fun PartidoCard(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Noche.copy(alpha = 0.92f))
     ) {
-        // Línea de arriba: jornada y fecha, y el resultado real si ya se jugó
+        // Línea de arriba: jornada y fecha, el resultado real si ya se jugó, editar y borrar.
+        // La tarjeta no borra ni edita nada: solo avisa (onEditar / onBorrar) y decide el ViewModel.
         Row(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -58,6 +67,12 @@ fun PartidoCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = Amarillo
                 )
+            }
+            IconButton(onClick = onEditar, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.partido_editar), tint = TextoSuave, modifier = Modifier.size(18.dp))
+            }
+            IconButton(onClick = onBorrar, modifier = Modifier.size(36.dp)) {
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.partido_borrar), tint = TextoSuave, modifier = Modifier.size(18.dp))
             }
         }
         Row(
@@ -109,6 +124,6 @@ private fun ColumnaEquipo(equipo: Equipo, modifier: Modifier = Modifier) {
 @Composable
 private fun PartidoCardPreview() {
     PorraDamTheme {
-        PartidoCard(JornadaDePrueba.partidos[0], Marcador(2, 1), onCambiar = {})
+        PartidoCard(JornadaDePrueba.partidos[0], Marcador(2, 1), onCambiar = {}, onEditar = {}, onBorrar = {})
     }
 }

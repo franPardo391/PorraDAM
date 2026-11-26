@@ -14,12 +14,26 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -69,11 +83,77 @@ fun PantallaClasificacion(
                 // itemsIndexed es como items pero además da la posición (0, 1, 2…),
                 // que usamos para pintar el puesto en la clasificación.
                 itemsIndexed(vm.clasificacion, key = { _, p -> p.id }) { indice, participante ->
-                    FilaParticipante(posicion = indice + 1, participante = participante)
+                    FilaParticipante(
+                        posicion = indice + 1,
+                        participante = participante,
+                        onEditar = { vm.empezarEdicion(participante) },
+                        onBorrar = { vm.borrar(participante) }
+                    )
                 }
             }
         }
+
+        // Igual que en Jornada: el diálogo aparece mientras el ViewModel tenga a alguien en edición
+        vm.editando?.let { participante ->
+            DialogoParticipante(
+                participante = participante,
+                onGuardar = { alias, puntos -> vm.guardarCambios(participante.id, alias, puntos) },
+                onCancelar = vm::cancelarEdicion
+            )
+        }
     }
+}
+
+// Diálogo para cambiar el alias y los puntos de un participante
+@Composable
+private fun DialogoParticipante(
+    participante: Participante,
+    onGuardar: (alias: String, puntos: Int) -> Unit,
+    onCancelar: () -> Unit
+) {
+    // Borradores del formulario: un TextField siempre trabaja con String,
+    // por eso los puntos también se guardan como texto mientras se escriben.
+    var alias by remember { mutableStateOf(participante.alias) }
+    var puntosTexto by remember { mutableStateOf(participante.puntos.toString()) }
+
+    // toIntOrNull devuelve null si lo escrito no es un número ("", "abc"…).
+    // Así podemos desactivar el botón Guardar en vez de que la app falle.
+    val puntos = puntosTexto.toIntOrNull()
+    val valido = alias.isNotBlank() && puntos != null && puntos >= 0
+
+    AlertDialog(
+        onDismissRequest = onCancelar,
+        containerColor = Noche,
+        title = { Text(stringResource(R.string.dialogo_participante_titulo), color = Color.White) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = alias,
+                    onValueChange = { alias = it },
+                    label = { Text(stringResource(R.string.dialogo_alias)) },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = puntosTexto,
+                    onValueChange = { puntosTexto = it },
+                    label = { Text(stringResource(R.string.dialogo_puntos)) },
+                    singleLine = true,
+                    // Teclado numérico. Solo es una ayuda: lo que manda es la comprobación de "valido".
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onGuardar(alias.trim(), puntos!!) }, enabled = valido) {
+                Text(stringResource(R.string.dialogo_guardar))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancelar) {
+                Text(stringResource(R.string.dialogo_cancelar))
+            }
+        }
+    )
 }
 
 @Composable
@@ -108,6 +188,8 @@ private fun Cabecera() {
 private fun FilaParticipante(
     posicion: Int,
     participante: Participante,
+    onEditar: () -> Unit,
+    onBorrar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -138,6 +220,12 @@ private fun FilaParticipante(
                     .background(Amarillo, RoundedCornerShape(8.dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             )
+            IconButton(onClick = onEditar) {
+                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.participante_editar), tint = TextoSuave)
+            }
+            IconButton(onClick = onBorrar) {
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.participante_borrar), tint = TextoSuave)
+            }
         }
     }
 }
@@ -145,5 +233,5 @@ private fun FilaParticipante(
 @Preview
 @Composable
 private fun FilaParticipantePreview() {
-    PorraDamTheme { FilaParticipante(1, JornadaDePrueba.participantes[0]) }
+    PorraDamTheme { FilaParticipante(1, JornadaDePrueba.participantes[0], onEditar = {}, onBorrar = {}) }
 }

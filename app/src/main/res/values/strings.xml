@@ -27,6 +27,19 @@
     <!-- Tarjeta de partido -->
     <string name="partido_info">J%1$d · %2$s</string>
     <string name="partido_final">FINAL %1$d - %2$d</string>
+    <string name="partido_editar">Poner resultado</string>
+    <string name="partido_borrar">Borrar partido</string>
+
+    <!-- Diálogos de edición -->
+    <string name="dialogo_resultado_titulo">Resultado real</string>
+    <string name="dialogo_participante_titulo">Editar participante</string>
+    <string name="dialogo_alias">Alias</string>
+    <string name="dialogo_puntos">Puntos</string>
+    <string name="dialogo_guardar">GUARDAR</string>
+    <string name="dialogo_cancelar">CANCELAR</string>
+    <string name="dialogo_sin_jugar">SIN JUGAR</string>
+    <string name="participante_editar">Editar participante</string>
+    <string name="participante_borrar">Borrar participante</string>
 
     <!-- 2 · Clasificación -->
     <string name="clasificacion_titulo">CLASIFICACIÓN</string>
