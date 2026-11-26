@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,21 +14,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.elcampico.porradam.R
+import org.elcampico.porradam.ui.components.BarraInferior
 import org.elcampico.porradam.ui.components.FondoEstadio
+import org.elcampico.porradam.ui.components.Pantalla
 import org.elcampico.porradam.ui.components.PartidoCard
 import org.elcampico.porradam.ui.theme.Amarillo
 import org.elcampico.porradam.ui.theme.Marcador
@@ -48,6 +46,7 @@ import org.elcampico.porradam.ui.theme.Noche
 
 @Composable
 fun PantallaJornada(
+    onNavegar: (Pantalla) -> Unit,
     modifier: Modifier = Modifier,
     vm: JornadaViewModel = viewModel()
 ) {
@@ -82,19 +81,23 @@ fun PantallaJornada(
                             style = MaterialTheme.typography.titleLarge
                         )
                     }
-                    BarraInferiorExtra()
+                    BarraInferior(seleccionada = Pantalla.JORNADA, onSeleccionar = onNavegar)
                 }
             }
         ) { innerPadding ->
-            Column(
+            // LazyColumn en vez de Column + verticalScroll + forEach:
+            // solo compone las tarjetas que caben en pantalla y las va reciclando al hacer scroll.
+            // Con 12 partidos da igual, pero con 300 la Column los crearía todos a la vez.
+            LazyColumn(
                 modifier = Modifier
                     .padding(innerPadding)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                    .fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                vm.partidos.forEach { partido ->
+                // items() recorre la lista. key = id: si se borra un partido, Compose sabe
+                // exactamente cuál ha desaparecido y no mezcla los marcadores de las tarjetas.
+                items(vm.partidos, key = { it.id }) { partido ->
                     PartidoCard(
                         partido = partido,
                         pronostico = vm.pronosticos.getValue(partido.id),
@@ -157,30 +160,5 @@ private fun Cabecera(numero: Int, cierre: String, puntos: Int) {
                 modifier = Modifier.padding(start = 6.dp)
             )
         }
-    }
-}
-
-// EXTRA: NavigationBar es del Tema 3. Aquí solo se dibuja; las pestañas aún no hacen nada.
-@Composable
-private fun BarraInferiorExtra() {
-    NavigationBar(containerColor = Noche) {
-        NavigationBarItem(
-            selected = true,
-            onClick = { },
-            icon = { Icon(Icons.Default.Home, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_jornada)) }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { },
-            icon = { Icon(Icons.Default.List, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_resultados)) }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = { },
-            icon = { Icon(Icons.Default.Star, contentDescription = null) },
-            label = { Text(stringResource(R.string.nav_clasificacion)) }
-        )
     }
 }

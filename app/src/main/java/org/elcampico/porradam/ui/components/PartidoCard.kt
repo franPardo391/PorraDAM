@@ -14,9 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.elcampico.porradam.R
 import org.elcampico.porradam.data.JornadaDePrueba
 import org.elcampico.porradam.data.model.Equipo
 import org.elcampico.porradam.data.model.Marcador
@@ -24,6 +26,7 @@ import org.elcampico.porradam.data.model.Partido
 import org.elcampico.porradam.ui.theme.Amarillo
 import org.elcampico.porradam.ui.theme.Noche
 import org.elcampico.porradam.ui.theme.PorraDamTheme
+import org.elcampico.porradam.ui.theme.TextoSuave
 
 // Un partido como un marcador de estadio: local · dígitos · visitante.
 @Composable
@@ -38,6 +41,25 @@ fun PartidoCard(
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Noche.copy(alpha = 0.92f))
     ) {
+        // Línea de arriba: jornada y fecha, y el resultado real si ya se jugó
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.partido_info, partido.jornada, partido.fecha),
+                style = MaterialTheme.typography.labelMedium,
+                color = TextoSuave,
+                modifier = Modifier.weight(1f)
+            )
+            partido.resultado?.let { real ->
+                Text(
+                    text = stringResource(R.string.partido_final, real.local, real.visitante),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Amarillo
+                )
+            }
+        }
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
