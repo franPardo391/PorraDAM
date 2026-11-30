@@ -11,7 +11,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,9 +33,11 @@ fun DialogoResultado(
     onCancelar: () -> Unit
 ) {
     // El marcador que se va escribiendo es un "borrador" que solo importa mientras el diálogo
-    // está abierto, así que basta con remember. El dato de verdad se guarda en el
-    // ViewModel al pulsar Guardar.
-    var marcador by remember { mutableStateOf(partido.resultado ?: Marcador()) }
+    // está abierto. El dato de verdad se guarda en el ViewModel al pulsar Guardar.
+    // rememberSaveable: si se gira el móvil con el diálogo abierto, no se pierden los goles.
+    // Se guardan dos Int porque rememberSaveable sabe guardar tipos sencillos, no un Marcador.
+    var golesLocal by rememberSaveable { mutableStateOf(partido.resultado?.local ?: 0) }
+    var golesVisitante by rememberSaveable { mutableStateOf(partido.resultado?.visitante ?: 0) }
 
     AlertDialog(
         onDismissRequest = onCancelar,               // tocar fuera del diálogo = cancelar
@@ -51,22 +53,22 @@ fun DialogoResultado(
             ) {
                 Text(partido.local.iniciales, style = MaterialTheme.typography.titleLarge, color = Color.White)
                 MarcadorSelector(
-                    goles = marcador.local,
-                    onSumar = { marcador = marcador.copy(local = marcador.local + 1) },
-                    onRestar = { marcador = marcador.copy(local = marcador.local - 1) },
+                    goles = golesLocal,
+                    onSumar = { golesLocal = golesLocal + 1 },
+                    onRestar = { golesLocal = golesLocal - 1 },
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
                 MarcadorSelector(
-                    goles = marcador.visitante,
-                    onSumar = { marcador = marcador.copy(visitante = marcador.visitante + 1) },
-                    onRestar = { marcador = marcador.copy(visitante = marcador.visitante - 1) },
+                    goles = golesVisitante,
+                    onSumar = { golesVisitante = golesVisitante + 1 },
+                    onRestar = { golesVisitante = golesVisitante - 1 },
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
                 Text(partido.visitante.iniciales, style = MaterialTheme.typography.titleLarge, color = Color.White)
             }
         },
         confirmButton = {
-            TextButton(onClick = { onGuardar(marcador) }) {
+            TextButton(onClick = { onGuardar(Marcador(golesLocal, golesVisitante)) }) {
                 Text(stringResource(R.string.dialogo_guardar))
             }
         },

@@ -33,7 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Alignment
@@ -130,8 +130,9 @@ private fun DialogoParticipante(
 ) {
     // Borradores del formulario: un TextField siempre trabaja con String,
     // por eso los puntos también se guardan como texto mientras se escriben.
-    var alias by remember { mutableStateOf(participante.alias) }
-    var puntosTexto by remember { mutableStateOf(participante.puntos.toString()) }
+    // rememberSaveable: si se gira el móvil con el diálogo abierto, no se pierde lo escrito.
+    var alias by rememberSaveable { mutableStateOf(participante.alias) }
+    var puntosTexto by rememberSaveable { mutableStateOf(participante.puntos.toString()) }
 
     // toIntOrNull devuelve null si lo escrito no es un número ("", "abc"…).
     // Así podemos desactivar el botón Guardar en vez de que la app falle.
